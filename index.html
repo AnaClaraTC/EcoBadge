@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoBadge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ------------------- */
+        /* VARIÁVEIS DE COR    */
+        /* ------------------- */
+        :root {
+            --cor-fundo-principal: #FBF8F0;
+            --cor-fundo-card: #FFFFFF;
+            --cor-fundo-card-alternativo: #F5F1E6;
+            --cor-verde-principal: #6A8B4C;
+            --cor-verde-escuro-hover: #58743E;
+            --cor-verde-claro: #D9E5CC;
+            --cor-verde-claro-ativo: #C8D9B9;
+            --cor-verde-eco: #3A8E3A;
+            --cor-amarelo: #F3CA5F;
+            --cor-azul: #4A90E2;
+            --cor-texto-principal: #3D3D3D;
+            --cor-texto-secundario: #757575;
+            --cor-borda-suave: #E0E0E0;
+            --cor-sombra: rgba(0, 0, 0, 0.05);
+            --cor-notificacao: #E53E3E;
+        }
+
+        /* ------------------- */
+        /* ESTILOS GLOBAIS     */
+        /* ------------------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--cor-fundo-principal);
+            color: var(--cor-texto-principal);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Evita scroll no body */
+        }
+
+        /* ------------------- */
+        /* ÍCONES SVG (Embed)  */
+        /* ------------------- */
+        .icon {
+            width: 24px;
+            height: 24px;
+            stroke-width: 2;
+            fill: none;
+            stroke: var(--cor-texto-secundario);
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .icon-fill {
+            fill: var(--cor-texto-secundario);
+            stroke: none;
+        }
+
+        /* ------------------- */
+        /* HEADER (Estilo App) */
+        /* ------------------- */
+        .header-mobile {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background-color: var(--cor-fundo-principal);
+            border-bottom: 1px solid var(--cor-borda-suave);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            flex-shrink: 0; /* Não encolhe */
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-container img {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background-color: var(--cor-verde-principal); /* Placeholder */
+        }
+
+        .logo-text h1 {
+            font-size: 1.1rem; /* Ajustado para mobile */
+            font-weight: 600;
+        }
+
+        .logo-text p {
+            font-size: 0.8rem; /* Ajustado para mobile */
+            color: var(--cor-texto-secundario);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            border-radius: 99px;
+            background-color: var(--cor-fundo-card);
+            border: 1px solid var(--cor-borda-suave);
+            cursor: pointer;
+        }
+        
+        .user-profile .icon {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .user-profile span {
+            font-weight: 500;
+        }
+
+
+        /* ------------------- */
+        /* CONTEÚDO PRINCIPAL  */
+        /* ------------------- */
+        main {
+            flex-grow: 1; /* Ocupa todo o espaço restante */
+            width: 100%;
+            max-width: 1200px; /* Limite de largura para desktop */
+            margin: 0 auto; /* Centraliza em telas largas */
+            padding: 1.5rem;
+            overflow-y: auto; /* APENAS o main é rolável */
+            /* Padding inferior para não ser coberto pela nav */
+            padding-bottom: 100px; 
+        }
+
+        /* Sistema de Paginação */
+        .page {
+            display: none; /* Oculta todas as páginas por padrão */
+            width: 100%;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .page.active {
+            display: block; /* Mostra apenas a página ativa */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ------------------- */
+        /* NAV (MOBILE - FIXA) */
+        /* ------------------- */
+        .nav-mobile {
+            position: fixed; /* FIXA NO RODAPÉ DA TELA */
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background-color: #ffffff;
+            border-top: 1px solid var(--cor-borda-suave);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px var(--cor-sombra);
+            z-index: 100;
+            flex-shrink: 0; /* Não encolhe */
+        }
+
+        .nav-button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 12px;
+            min-width: 60px;
+            transition: background-color 0.2s ease;
+        }
+
+        .nav-button .icon {
+            width: 28px;
+            height: 28px;
+            stroke: var(--cor-texto-secundario);
+            transition: stroke 0.2s ease, fill 0.2s ease;
+        }
+
+        .nav-button span {
+            font-size: 0.75rem;
+            color: var(--cor-texto-secundario);
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+        
+        .nav-button.active {
+            background-color: var(--cor-verde-claro);
+        }
+
+        .nav-button.active .icon {
+            stroke: var(--cor-verde-principal);
+        }
+        
+        .nav-button.active .icon-book {
+             fill: var(--cor-verde-principal);
+             stroke: none;
+        }
+        
+         .nav-button.active .icon-award {
+             fill: var(--cor-verde-principal);
+             stroke: none;
+        }
+
+        .nav-button.active span {
+            color: var(--cor-verde-principal);
+            font-weight: 600;
+        }
+        
+        .nav-button .notification-badge {
+            position: absolute;
+            top: 10px; /* Ajuste conforme necessário */
+            right: 15px; /* Ajuste conforme necessário */
+            width: 18px;
+            height: 18px;
+            background-color: var(--cor-notificacao);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid white;
+        }
+        
+        .nav-button-wrapper {
+             position: relative;
+        }
+
+
+        /* ------------------- */
+        /* COMPONENTES GERAIS  */
+        /* ------------------- */
+        .card {
+            background-color: var(--cor-fundo-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid var(--cor-borda-suave);
+            box-shadow: 0 4px 12px var(--cor-sombra);
+            margin-bottom: 1.5rem;
+        }
+        
+        .page-title {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+            margin-bottom: 2rem;
+        }
+        
+        .page-title .icon {
+            width: 32px;
+            height: 32px;
+            stroke: var(--cor-verde-principal);
+            background-color: var(--cor-verde-claro);
+            padding: 8px;
+            border-radius: 50%;
+        }
+        
+        .page-title .icon-fill {
+             fill: var(--cor-verde-principal);
+             stroke: none;
+        }
+        
+        .page-title h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .page-title p {
+            font-size: 1rem;
+            color: var(--cor-texto-secundario);
+            max-width: 400px;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--cor-verde-principal);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--cor-verde-escuro-hover);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .btn-secondary {
+            background-color: var(--cor-fundo-card);
+            color: var(--cor-texto-principal);
+            border: 1px solid var(--cor-borda-suave);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--cor-fundo-card-alternativo);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .section-title .icon {
+            width: 22px;
+            height: 22px;
+        }
+
+        /* ------------------- */
+        /* PÁGINA: SCANNER (ANIMAÇÃO) */
+        /* ------------------- */
+        #scanner-view { /* Reutilizando o ID para a animação */
+            width: 100%;
+            max-width: 300px;
+            height: 200px;
+            margin: 2rem auto 0 auto;
+            background-color: var(--cor-fundo-card);
+            border: 2px solid var(--cor-verde-principal);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            display: none; /* Começa oculto */
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1rem;
+            box-shadow: 0 4px 12px var(--cor-sombra);
+        }
+        
+        #scanner-view p {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--cor-verde-principal);
+            z-index: 2;
+        }
+
+        .scanner-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background-color: var(--cor-notificacao); /* Vermelho, como um laser */
+            box-shadow: 0 0 10px var(--cor-notificacao);
+            z-index: 1;
+            animation: scan-anim 2.5s infinite ease-in-out;
+        }
+
+        @keyframes scan-anim {
+            0% { top: 0; }
+            50% { top: 98%; } /* 100% - altura da linha */
+            100% { top: 0; }
+        }
+
+        /* ------------------- */
+        /* PÁGINA: SCANNER     */
+        /* ------------------- */
+        #page-scanner .page-title {
+            margin-bottom: 3rem;
+        }
+        
+        .scanner-button-container {
+            text-align: center;
+        }
+
+        #btn-scan {
+            width: 100%;
+            max-width: 400px;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        
+        #scanner-results {
+            display: none; /* Oculto até escanear */
+            margin-top: 2rem;
+            animation: fadeIn 0.5s;
+        }
+        
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+        
+        .product-header h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .product-header p {
+            font-size: 1rem;
+            color: var(--cor-texto-secundario);
+        }
+        
+        .eco-badge {
+            background-color: var(--cor-verde-eco);
+            color: white;
+            font-size: 0.875rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 99px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .eco-badge .icon {
+            stroke: white;
+            width: 16px;
+            height: 16px;
+        }
+
+        .sustainability-score {
+            margin-bottom: 2rem;
+        }
+        
+        .sustainability-score h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--cor-texto-secundario);
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background-color: var(--cor-fundo-card-alternativo);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            width: 90%; /* Exemplo 9/10 */
+            height: 100%;
+            background-color: var(--cor-verde-eco);
+            border-radius: 99px;
+        }
+        
+        .sustainability-score p {
+            text-align: right;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--cor-verde-eco);
+            margin-top: 0.5rem;
+        }
+
+        .product-details {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+        
+        .detail-item .icon {
+            background-color: var(--cor-fundo-card-alternativo);
+            padding: 10px;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+        
+        .detail-item h5 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .detail-item p, .detail-item .tags {
+            font-size: 0.875rem;
+            color: var(--cor-texto-secundario);
+        }
+        
+        .detail-item .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .detail-item .tag {
+            background-color: var(--cor-fundo-card-alternativo);
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--cor-borda-suave);
+        }
+
+        /* ------------------- */
+        /* PÁGINA: PONTOS      */
+        /* ------------------- */
+        .points-grid-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .progress-card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .progress-stat {
+            background-color: var(--cor-fundo-card-alternativo);
+            border: 1px solid var(--cor-borda-suave);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .progress-stat h3 {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+        
+        .progress-stat p {
+            font-size: 0.875rem;
+            color: var(--cor-texto-secundario);
+        }
+        
+        /* Cores específicas dos stats */
+        .progress-stat:nth-child(1) h3 { color: var(--cor-verde-principal); }
+        .progress-stat:nth-child(2) h3 { color: var(--cor-amarelo); }
+        .progress-stat:nth-child(3) h3 { color: var(--cor-azul); }
+        .progress-stat:nth-child(4) h3 { color: var(--cor-verde-eco); }
+        
+        .xp-progress {
+            font-size: 0.875rem;
+            color: var(--cor-texto-secundario);
+        }
+        .xp-progress p {
+             margin-bottom: 0.5rem;
+             display: flex;
+             justify-content: space-between;
+        }
+        .xp-progress .progress-bar {
+            background-color: var(--cor-verde-principal);
+            width: 80%; /* Exemplo */
+        }
+        .xp-progress span {
+            font-weight: 600;
+        }
+        .xp-progress-info {
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--cor-texto-secundario);
+            margin-top: 0.75rem;
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        
+        .badge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--cor-fundo-card-alternativo);
+            border: 1px solid var(--cor-borda-suave);
+            border-radius: 12px;
+            padding: 1.5rem 1rem;
+        }
+        
+        .badge .icon {
+            width: 32px;
+            height: 32px;
+            stroke: var(--cor-verde-principal);
+        }
+        
+        .badge p {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .ranking-list .ranking-item,
+        .coupon-list .coupon-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--cor-borda-suave);
+        }
+        
+        .ranking-list .ranking-item:last-child,
+        .coupon-list .coupon-item:last-child {
+            border-bottom: none;
+        }
+        
+        .ranking-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .ranking-info .icon {
+            width: 28px;
+            height: 28px;
+        }
+        
+        .ranking-info .icon-fill {
+            fill: var(--cor-amarelo); /* Ouro */
+            stroke: none;
+        }
+        
+        .ranking-item:nth-child(2) .icon-fill { fill: #C0C0C0; } /* Prata */
+        .ranking-item:nth-child(3) .icon-fill { fill: #CD7F32; } /* Bronze */
+        
+        .ranking-info h4 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        .ranking-info p {
+            font-size: 0.875rem;
+            color: var(--cor-texto-secundario);
+        }
+        
+        .ranking-points, .coupon-points {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        .ranking-footer {
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--cor-texto-secundario);
+            margin-top: 1rem;
+        }
+        
+        .btn-redeem {
+            background-color: var(--cor-verde-principal);
+            color: white;
+            font-size: 0.875rem;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-redeem:hover {
+            background-color: var(--cor-verde-escuro-hover);
+        }
+        
+        .coupon-info h4 {
+             font-size: 1rem;
+             font-weight: 600;
+        }
+        
+        .coupon-info p {
+            font-size: 0.875rem;
+            color: var(--cor-texto-secundario);
+        }
+        
+        .coupon-action {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+        
+        .coupon-points {
+            font-size: 0.875rem;
+            color: var(--cor-verde-principal);
+            font-weight: 700;
+        }
+        
+        .coupons-footer {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        .btn-see-all {
+            background: transparent;
+            border: none;
+            color: var(--cor-verde-principal);
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        /* ------------------- */
+        /* PÁGINA: EDUCAÇÃO    */
+        /* ------------------- */
+        .tabs-nav {
+            display: flex;
+            overflow-x: auto;
+            border-bottom: 2px solid var(--cor-borda-suave);
+            margin-bottom: 1.5rem;
+            -ms-overflow-style: none; /* IE e Edge */
+            scrollbar-width: none; /* Firefox */
+        }
+        
+        .tabs-nav::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+
+        .tab-button {
+            flex-shrink: 0;
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--cor-texto-secundario);
+            margin-bottom: -2px; /* Alinha com a borda principal */
+            transition: color 0.2s, border-color 0.2s;
+        }
+        
+        .tab-button:hover {
+            color: var(--cor-texto-principal);
+        }
+        
+        .tab-button.active {
+            color: var(--cor-verde-principal);
+            font-weight: 600;
+            border-color: var(--cor-verde-principal);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Abas: Dicas, Descarte, Receitas */
+        .list-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            padding: 1rem;
+            border-radius: 12px;
+            background-color: var(--cor-fundo-card);
+            border: 1px solid var(--cor-borda-suave);
+            margin-bottom: 1rem;
+        }
+        
+        .list-item .icon {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            background-color: var(--cor-fundo-card-alternativo);
+            padding: 12px;
+            border-radius: 12px;
+            box-sizing: content-box;
+        }
+        
+        .list-item-content h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .list-item-content p {
+            font-size: 0.9rem;
+            color: var(--cor-texto-secundario);
+            line-height: 1.5;
+        }
+        
+        .list-item-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .list-item-tag {
+            font-size: 0.8rem;
+            font-weight: 500;
+            background-color: var(--cor-fundo-card-alternativo);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        /* Aba: Fórum */
+        .forum-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .search-bar {
+            flex-grow: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--cor-borda-suave);
+            font-size: 1rem;
+        }
+        
+        #btn-new-discussion {
+            margin-left: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .discussion-post {
+            background-color: var(--cor-fundo-card);
+            border: 1px solid var(--cor-borda-suave);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .discussion-post h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .discussion-post > p {
+            font-size: 0.9rem;
+            color: var(--cor-texto-secundario);
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        
+        .discussion-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: var(--cor-texto-secundario);
+        }
+        
+        .discussion-author-tags {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .discussion-tag {
+            background-color: var(--cor-fundo-card-alternativo);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .discussion-stats {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .discussion-stats span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .discussion-stats .icon { width: 18px; height: 18px; }
+
+        /* ------------------- */
+        /* PÁGINA: AVISOS      */
+        /* ------------------- */
+        .switch-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+        }
+        
+        .switch-container:not(:last-child) {
+            border-bottom: 1px solid var(--cor-borda-suave);
+        }
+        
+        .switch-label h4 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .switch-label p {
+            font-size: 0.875rem;
+            color: var(--cor-texto-secundario);
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+        
+        .switch input { display: none; }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--cor-verde-principal);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        .notifications-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .btn-mark-all {
+            background: transparent;
+            border: 1px solid var(--cor-borda-suave);
+            color: var(--cor-texto-principal);
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+        
+        .notification-item {
+            display: flex;
+            gap: 16px;
+            padding: 1.5rem;
+            background-color: var(--cor-fundo-card);
+            border: 1px solid var(--cor-borda-suave);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        
+        .notification-item .icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            background-color: var(--cor-fundo-card-alternativo);
+            padding: 12px;
+            border-radius: 12px;
+            box-sizing: content-box;
+        }
+        
+        .notification-content h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .notification-tag {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--cor-verde-principal);
+            margin: 4px 0 8px 0;
+        }
+        
+        .notification-content p {
+            font-size: 0.9rem;
+            color: var(--cor-texto-secundario);
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        
+        .notification-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .notification-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .notification-time {
+            font-size: 0.875rem;
+            color: var(--cor-texto-secundario);
+        }
+        
+        .notification-icon-actions {
+            display: flex;
+            gap: 1rem;
+        }
+         .notification-icon-actions .icon {
+             width: 20px;
+             height: 20px;
+             padding: 0;
+             background-color: transparent;
+             cursor: pointer;
+         }
+
+
+        /* ------------------- */
+        /* RESPONSIVIDADE      */
+        /* ------------------- */
+        
+        /* Telas Médias (Tablets) */
+        @media (min-width: 600px) {
+            main {
+                padding: 2rem;
+                padding-bottom: 100px;
+            }
+            
+            .progress-card-grid, .badges-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .points-grid-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            /* Ajustes de layout da página de Educação */
+            .education-content {
+                display: flex;
+                gap: 1.5rem;
+            }
+            
+            .tabs-nav {
+                flex-direction: column;
+                overflow-x: visible;
+                border-bottom: none;
+                border-right: 2px solid var(--cor-borda-suave);
+                margin-bottom: 0;
+                padding-right: 1.5rem;
+                align-items: flex-start;
+                flex-basis: 200px; /* Largura fixa para nav de abas */
+                flex-shrink: 0;
+            }
+            
+            .tab-button {
+                width: 100%;
+                text-align: left;
+                margin-bottom: 0;
+                border-bottom: none;
+                border-right: 4px solid transparent;
+                margin-right: -4px; /* Alinha com a borda principal */
+            }
+            
+            .tab-button.active {
+                border-color: var(--cor-verde-principal);
+            }
+            
+            .tabs-content {
+                flex-grow: 1;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+
+    <header class="header-mobile">
+        <div class="logo-container">
+            <img src="logo.png" alt="Logo EcoBadge" onerror="this.style.backgroundColor='#6A8B4C'; this.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';">
+            <div class="logo-text">
+                <h1>EcoBadge</h1>
+                <p>Sustentabilidade em suas mãos</p>
+            </div>
+        </div>
+
+        <div class="user-profile">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span>João</span>
+        </div>
+    </header>
+
+    <main>
+
+        <section id="page-scanner" class="page active">
+            
+            <div class="page-title">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M7 12h10"></path></svg>
+                <h2>Scanner de Código de Barras</h2>
+                <p>Escaneie produtos para descobrir sua pegada ambiental e fazer escolhas mais sustentáveis</p>
+            </div>
+
+            <div class="scanner-button-container">
+                <button class="btn btn-primary" id="btn-scan">
+                    <svg class="icon" stroke="white" viewBox="0 0 24 24"><path d="M1 4v2h2"></path><path d="M5 1H3"></path><path d="M1 10h2"></path><path d="M5 23H3"></path><path d="M1 18v2h2"></path><path d="M23 4v2h-2"></path><path d="M19 1h2"></path><path d="M23 10h-2"></path><path d="M19 23h2"></path><path d="M23 18v2h-2"></path><path d="M9 4v2h2"></path><path d="M13 1h2"></path><path d="M9 10h2"></path><path d="M13 23h2"></path><path d="M9 18v2h2"></path></svg>
+                    Escanear Produto
+                </button>
+            </div>
+            
+            <div id="scanner-view">
+                <p>Escaneando...</p>
+                <div class="scanner-line"></div>
+            </div>
+            
+            <div id="scanner-results" class="card">
+                <div class="product-header">
+                    <div>
+                        <h3>Suco Natural Orgânico</h3>
+                        <p>GreenLife</p>
+                    </div>
+                    <span class="eco-badge">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        Eco-Friendly
+                    </span>
+                </div>
+                
+                <div class="sustainability-score">
+                    <h4>
+                        <span>Nota de Sustentabilidade</span>
+                        <span>9/10</span>
+                    </h4>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <p>Excelente</p>
+                </div>
+                
+                <div class="product-details">
+                    <div class="detail-item">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8.11 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                        <div>
+                            <h5>Certificação Sustentável</h5>
+                            <p>Certificação Orgânica</p>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                         <svg class="icon" viewBox="0 0 24 24"><path d="M12.67 18.17a4.99 4.99 0 0 0 8.4-6.04l-5.67-5.67-8.4 8.4 5.67 5.67z"></path><path d="M11 7l6 6"></path><path d="M14 4l-2.5 2.5"></path><path d="M10 10l-1.5 1.5"></path><path d="M7 13l-1.5 1.5"></path><path d="M4 16l-1.5 1.5"></path><path d="M20 12l-1.5 1.5"></path><path d="M17 9l-1.5 1.5"></path></svg>
+                        <div>
+                            <h5>Materiais Recicláveis</h5>
+                            <div class="tags">
+                                <span class="tag">Vidro</span>
+                                <span class="tag">Papel</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                        <div>
+                            <h5>Pegada de Carbono</h5>
+                            <p>Muito Baixo</p>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path><line x1="16" y1="8" x2="2" y2="22"></line><line x1="17.5" y1="15" x2="9" y2="15"></line></svg>
+                        <div>
+                            <h5>Embalagem</h5>
+                            <p>Biodegradável</a:p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="page-pontos" class="page">
+            
+             <div class="page-title">
+                <svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                <h2>Sistema de Recompensas</h2>
+                <p>Acumule pontos eco e conquiste badges por suas ações sustentáveis</p>
+            </div>
+            
+            <div class="points-grid-container">
+                <div class="card">
+                    <h3 class="section-title">
+                        <svg class="icon icon-fill" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        Seu Progresso Eco
+                    </h3>
+                    <div class="progress-card-grid">
+                        <div class="progress-stat">
+                            <h3>2450</h3>
+                            <p>Pontos Eco</p>
+                        </div>
+                        <div class="progress-stat">
+                            <h3>#47</h3>
+                            <p>Ranking</p>
+                        </div>
+                        <div class="progress-stat">
+                            <h3>156</h3>
+                            <p>Produtos</p>
+                        </div>
+                         <div class="progress-stat">
+                            <h3>23</h3>
+                            <p>Cupons</p>
+                        </div>
+                    </div>
+                    <div class="xp-progress">
+                        <p><span>Nível 8</span> <span>450/500 XP</span></p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar"></div>
+                        </div>
+                        <p class="xp-progress-info">Faltam 2050 pontos para o próximo nível</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="section-title">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path><line x1="16" y1="8" x2="2" y2="22"></line><line x1="17.5" y1="15" x2="9" y2="15"></line></svg>
+                        Suas Conquistas
+                    </h3>
+                    <div class="badges-grid">
+                        <div class="badge">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M12.67 18.17a4.99 4.99 0 0 0 8.4-6.04l-5.67-5.67-8.4 8.4 5.67 5.67z"></path><path d="M11 7l6 6"></path><path d="M14 4l-2.5 2.5"></path><path d="M10 10l-1.5 1.5"></path><path d="M7 13l-1.5 1.5"></path><path d="M4 16l-1.5 1.5"></path><path d="M20 12l-1.5 1.5"></path><path d="M17 9l-1.5 1.5"></path></svg>
+                            <p>Eco Iniciante</p>
+                        </div>
+                         <div class="badge">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                            <p>Scanner Pro</p>
+                        </div>
+                         <div class="badge">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"></path></svg>
+                            <p>Reciclador</p>
+                        </div>
+                         <div class="badge">
+                           <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <p>Sustentável</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                     <h3 class="section-title">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        Ranking Comunitário
+                    </h3>
+                    <div class="ranking-list">
+                        <div class="ranking-item">
+                            <div class="ranking-info">
+                                <svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M19.14,21.86,16.29,19l1.41-1.41,1.44,1.44,3.54-3.54,1.41,1.41ZM17,10.5A6.5,6.5,0,1,1,10.5,4,6.5,6.5,0,0,1,17,10.5ZM10.5,6A4.5,4.5,0,1,0,15,10.5,4.5,4.5,0,0,0,10.5,6Z"></path></svg>
+                                <div>
+                                    <h4>Maria Silva</h4>
+                                    <p>Eco Master</p>
+                                </div>
+                            </div>
+                            <span class="ranking-points">8750 pts</span>
+                        </div>
+                        <div class="ranking-item">
+                            <div class="ranking-info">
+                                <svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M19.14,21.86,16.29,19l1.41-1.41,1.44,1.44,3.54-3.54,1.41,1.41ZM17,10.5A6.5,6.5,0,1,1,10.5,4,6.5,6.5,0,0,1,17,10.5ZM10.5,6A4.5,4.5,0,1,0,15,10.5,4.5,4.5,0,0,0,10.5,6Z"></path></svg>
+                                <div>
+                                    <h4>João Santos</h4>
+                                    <p>Green Hero</p>
+                                </div>
+                            </div>
+                            <span class="ranking-points">7892 pts</span>
+                        </div>
+                        <div class="ranking-item">
+                            <div class="ranking-info">
+                                <svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M19.14,21.86,16.29,19l1.41-1.41,1.44,1.44,3.54-3.54,1.41,1.41ZM17,10.5A6.5,6.5,0,1,1,10.5,4,6.5,6.5,0,0,1,17,10.5ZM10.5,6A4.5,4.5,0,1,0,15,10.5,4.5,4.5,0,0,0,10.5,6Z"></path></svg>
+                                <div>
+                                    <h4>Ana Costa</h4>
+                                    <p>Planet Saver</p>
+                                </div>
+                            </div>
+                            <span class="ranking-points">6543 pts</span>
+                        </div>
+                    </div>
+                    <p class="ranking-footer">Você está em #47</p>
+                </div>
+                
+                <div class="card">
+                     <h3 class="section-title">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                        Trocar Pontos por Cupons
+                    </h3>
+                    <div class="coupon-list">
+                        <div class="coupon-item">
+                            <div class="coupon-info">
+                                <h4>15% Off EcoStore</h4>
+                                <p>Válido por 30 dias</p>
+                            </div>
+                            <div class="coupon-action">
+                                <span class="coupon-points">500 pts</span>
+                                <button class="btn-redeem">Resgatar</button>
+                            </div>
+                        </div>
+                        <div class="coupon-item">
+                             <div class="coupon-info">
+                                <h4>Frete Grátis GreenMarket</h4>
+                                <p>Válido por 15 dias</p>
+                            </div>
+                            <div class="coupon-action">
+                                <span class="coupon-points">300 pts</span>
+                                <button class="btn-redeem">Resgatar</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="coupons-footer">
+                        <button class="btn-see-all">Ver Todos os Cupons</button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="page-educacao" class="page">
+            
+            <div class="page-title">
+                <svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20v2H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 1 4 14.5v-1zM6.5 4a.5.5 0 0 0 0 1h11V4h-11z"></path></svg>
+                <h2>Educação e Comunidade</h2>
+                <p>Aprenda, compartilhe e conecte-se com uma comunidade comprometida com o planeta</p>
+            </div>
+            
+            <div class="education-content">
+                <nav class="tabs-nav">
+                    <button class="tab-button active" data-tab="tab-dicas">Dicas</button>
+                    <button class="tab-button" data-tab="tab-descarte">Descarte</button>
+                    <button class="tab-button" data-tab="tab-receitas">Receitas</button>
+                    <button class="tab-button" data-tab="tab-forum">Fórum</button>
+                </nav>
+
+                <div class="tabs-content">
+                    <div id="tab-dicas" class="tab-content active">
+                        <div class="list-item">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M12.67 18.17a4.99 4.99 0 0 0 8.4-6.04l-5.67-5.67-8.4 8.4 5.67 5.67z"></path><path d="M11 7l6 6"></path></svg>
+                            <div class="list-item-content">
+                                <h4>Você sabia?</h4>
+                                <p>Uma garrafa PET pode levar até 450 anos para se decompor na natureza. Sempre recicle!</p>
+                            </div>
+                        </div>
+                        <div class="list-item">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M10 14v8a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2v-8M7 14h10"></path><path d="M12 4A8 8 0 0 0 6.3 7.3L6 14h12l-.3-6.7A8 8 0 0 0 12 4z"></path></svg>
+                            <div class="list-item-content">
+                                <h4>Dica Rápida</h4>
+                                <p>Reutilize potes de vidro para armazenar alimentos. É mais sustentável que usar plástico.</p>
+                            </div>
+                        </div>
+                        <div class="list-item">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                            <div class="list-item-content">
+                                <h4>Energia Limpa</h4>
+                                <p>Desligar aparelhos da tomada pode economizar até 15% na conta de energia elétrica.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="tab-descarte" class="tab-content">
+                         <div class="list-item">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                            <div class="list-item-content">
+                                <h4>EcoPonto Centro</h4>
+                                <p>Rua das Flores, 123 - Centro<br>08:00 às 18:00 | (11) 1234-5678</p>
+                                <div class="list-item-tags">
+                                    <span class="list-item-tag">Plástico</span>
+                                    <span class="list-item-tag">Papel</span>
+                                    <span class="list-item-tag">Metal</span>
+                                    <span class="list-item-tag">Vidro</span>
+                                </div>
+                            </div>
+                        </div>
+                         <div class="list-item">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                            <div class="list-item-content">
+                                <h4>Reciclagem Verde</h4>
+                                <p>Av. Sustentável, 456 - Vila Verde<br>09:00 às 17:00 | (11) 8765-4321</p>
+                                <div class="list-item-tags">
+                                    <span class="list-item-tag">Eletrônicos</span>
+                                    <span class="list-item-tag">Pilhas</span>
+                                    <span class="list-item-tag">Óleo de Cozinha</span>
+                                </div>
+                            </div>
+                        </div>
+                         <div class="list-item">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                            <div class="list-item-content">
+                                <h4>Centro de Compostagem</h4>
+                                <p>Rua Orgânica, 789 - Jardim Eco<br>07:00 às 16:00 | (11) 2468-1357</p>
+                                <div class="list-item-tags">
+                                    <span class="list-item-tag">Orgânicos</span>
+                                    <span class="list-item-tag">Podas</span>
+                                    <span class="list-item-tag">Folhas</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="tab-receitas" class="tab-content">
+                        <div class="list-item">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M5 21h14c-3 0-4.4-1.4-5-3s-2-3-5-3-3.6 1.4-5 3zM19.5 2.5a2.5 2.5 0 0 0-3 0L10 9H3v2h8l-3.5 3.5a2.5 2.5 0 0 0 0 3L14 11v10h2V10l3.5-3.5a2.5 2.5 0 0 0 0-3z"></path></svg>
+                            <div class="list-item-content">
+                                <h4>Aproveitamento de Cascas de Frutas</h4>
+                                <p>Ingredientes: Cascas de maçã, Açúcar demerara, Limão, Canela</p>
+                                <div class="list-item-tags">
+                                    <span class="list-item-tag">30 min</span>
+                                    <span class="list-item-tag">Reaproveitamento</span>
+                                    <span class="list-item-tag" style="color: var(--cor-verde-eco)">Fácil</span>
+                                </div>
+                            </div>
+                        </div>
+                         <div class="list-item">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M5 21h14c-3 0-4.4-1.4-5-3s-2-3-5-3-3.6 1.4-5 3zM19.5 2.5a2.5 2.5 0 0 0-3 0L10 9H3v2h8l-3.5 3.5a2.5 2.5 0 0 0 0 3L14 11v10h2V10l3.5-3.5a2.5 2.5 0 0 0 0-3z"></path></svg>
+                            <div class="list-item-content">
+                                <h4>Smoothie de Talos Verdes</h4>
+                                <p>Ingredientes: Talos verdes, Banana, Maçã, Água de coco</p>
+                                <div class="list-item-tags">
+                                    <span class="list-item-tag">10 min</span>
+                                    <span class="list-item-tag">Bebidas</span>
+                                    <span class="list-item-tag" style="color: var(--cor-verde-eco)">Fácil</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="list-item">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M5 21h14c-3 0-4.4-1.4-5-3s-2-3-5-3-3.6 1.4-5 3zM19.5 2.5a2.5 2.5 0 0 0-3 0L10 9H3v2h8l-3.5 3.5a2.5 2.5 0 0 0 0 3L14 11v10h2V10l3.5-3.5a2.5 2.5 0 0 0 0-3z"></path></svg>
+                            <div class="list-item-content">
+                                <h4>Pão com Sobras de Vegetais</h4>
+                                <p>Ingredientes: Farinha integral, Vegetais picados, Fermento, Azeite</p>
+                                <div class="list-item-tags">
+                                    <span class="list-item-tag">2 horas</span>
+                                    <span class="list-item-tag">Panificação</span>
+                                    <span class="list-item-tag" style="color: var(--cor-amarelo)">Médio</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="tab-forum" class="tab-content">
+                        <div class="forum-header">
+                            <input type="text" class="search-bar" placeholder="Buscar discussões...">
+                            <button id="btn-new-discussion" class="btn btn-primary">
+                                <svg class="icon" stroke="white" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                Nova Discussão
+                            </button>
+                        </div>
+                        <div class="discussion-post">
+                            <h4>Como reduzir plástico na cozinha?</h4>
+                            <p>Estou tentando diminuir o uso de plástico na minha cozinha. Alguém tem dicas práticas?</p>
+                            <div class="discussion-meta">
+                                <div class="discussion-author-tags">
+                                    <span>Por <b>Ana Silva</b></span>
+                                    <span class="discussion-tag">Dicas</span>
+                                </div>
+                                <div class="discussion-stats">
+                                    <span>2 horas atrás</span>
+                                    <span><svg class="icon" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg> 15</span>
+                                    <span><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg> 8</span>
+                                </div>
+                            </div>
+                        </div>
+                         <div class="discussion-post">
+                            <h4>Compostagem em apartamento é possível?</h4>
+                            <p>Moro em apartamento pequeno e gostaria de começar a compostar. Como fazer?</p>
+                            <div class="discussion-meta">
+                                <div class="discussion-author-tags">
+                                    <span>Por <b>João Santos</b></span>
+                                    <span class="discussion-tag">Compostagem</span>
+                                </div>
+                                <div class="discussion-stats">
+                                    <span>5 horas atrás</span>
+                                    <span><svg class="icon" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg> 23</span>
+                                    <span><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg> 12</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="page-avisos" class="page">
+            
+            <div class="page-title">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                <h2>Notificações Eco</h2>
+                <p>Fique por dentro de campanhas, eventos e dicas para um mundo mais sustentável</p>
+            </div>
+            
+            <div class="card">
+                <h3 class="section-title">
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    Configurações
+                </h3>
+                <div class="switch-container">
+                    <div class="switch-label">
+                        <h4>Campanhas de Reciclagem</h4>
+                        <p>Receba notificações sobre novas campanhas</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="switch-container">
+                    <div class="switch-label">
+                        <h4>Eventos Ecológicos</h4>
+                        <p>Feiras, workshops e eventos sustentáveis</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                 <div class="switch-container">
+                    <div class="switch-label">
+                        <h4>Dicas Sustentáveis</h4>
+                        <p>Dicas diárias de sustentabilidade</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                 <div class="switch-container">
+                    <div class="switch-label">
+                        <h4>Conquistas e Badges</h4>
+                        <p>Notificações sobre suas conquistas</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                 <div class="switch-container">
+                    <div class="switch-label">
+                        <h4>Relatório Semanal</h4>
+                        <p>Resumo das suas atividades sustentáveis</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="notifications-header">
+                <h3 class="section-title">
+                    Recentes
+                </h3>
+                <button class="btn-mark-all">Marcar todas como lidas</button>
+            </div>
+            
+            <div class="notification-item">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"></path></svg>
+                <div class="notification-content">
+                    <h4>Nova Campanha de Reciclagem</h4>
+                    <p class="notification-tag">Campanha</p>
+                    <p>A EcoVerde está coletando eletrônicos antigos. Participe e ganhe pontos extras!</p>
+                    <div class="notification-meta">
+                        <div class="notification-actions">
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.875rem;">Ver Detalhes</button>
+                            <button class="btn btn-primary" style="padding: 6px 12px; font-size: 0.875rem;">Participar</button>
+                        </div>
+                        <div class="notification-icon-actions">
+                             <span class="notification-time">2 horas atrás</span>
+                             <svg class="icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                             <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="notification-item">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                <div class="notification-content">
+                    <h4>Nova Conquista Desbloqueada!</h4>
+                    <p class="notification-tag">Conquista</p>
+                    <p>Parabéns! Você conquistou o badge "Eco Scanner" ao escanear 100 produtos.</p>
+                     <div class="notification-meta">
+                         <span class="notification-time">1 dia atrás</span>
+                        <div class="notification-icon-actions">
+                             <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </section>
+
+    </main>
+
+    <nav class="nav-mobile">
+        <button class="nav-button active" data-page="page-scanner">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M7 12h10"></path></svg>
+            <span>Scanner</span>
+        </button>
+        <button class="nav-button" data-page="page-pontos">
+            <svg class="icon icon-award" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+            <span>Pontos</span>
+        </button>
+        <button class="nav-button" data-page="page-educacao">
+            <svg class="icon icon-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20v2H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 1 4 14.5v-1zM6.5 4a.5.5 0 0 0 0 1h11V4h-11z"></path></svg>
+            <span>Educação</span>
+        </button>
+        <div class="nav-button-wrapper">
+            <button class="nav-button" data-page="page-avisos">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                <span>Avisos</span>
+                <div class="notification-badge">2</div>
+            </button>
+        </div>
+    </nav>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // ---------------------------------
+            // NAVEGAÇÃO PRINCIPAL (PÁGINAS)
+            // ---------------------------------
+            const allNavButtons = document.querySelectorAll('.nav-button');
+            const pages = document.querySelectorAll('.page');
+            const mainContent = document.querySelector('main');
+            const scannerView = document.getElementById('scanner-view');
+            const scannerResults = document.getElementById('scanner-results');
+            const btnScan = document.getElementById('btn-scan');
+            
+            function showPage(pageId) {
+                // Oculta todas as páginas
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                });
+                
+                // Remove 'active' de todos os botões
+                allNavButtons.forEach(button => {
+                    button.classList.remove('active');
+                });
+
+                // Mostra a página clicada
+                const activePage = document.getElementById(pageId);
+                if (activePage) {
+                    activePage.classList.add('active');
+                }
+
+                // Adiciona 'active' aos botões correspondentes
+                document.querySelectorAll(`[data-page="${pageId}"]`).forEach(button => {
+                    button.classList.add('active');
+                });
+                
+                // Reseta o scanner se sairmos da página
+                if (pageId !== 'page-scanner') {
+                   stopScannerAnimation();
+                }
+                
+                // Volta o scroll do main para o topo
+                mainContent.scrollTo(0, 0);
+            }
+
+            allNavButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const pageId = button.dataset.page;
+                    showPage(pageId);
+                });
+            });
+
+            // ---------------------------------
+            // NAVEGAÇÃO SECUNDÁRIA (ABAS)
+            // ---------------------------------
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabId = button.dataset.tab;
+                    
+                    // Remove 'active' de todos os botões e conteúdos
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Adiciona 'active' ao botão e conteúdo clicado
+                    button.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+
+            // ---------------------------------
+            // FUNCIONALIDADE DO SCANNER (SIMULADO)
+            // ---------------------------------
+            
+            // Função para parar a animação e mostrar o botão
+            const stopScannerAnimation = () => {
+                scannerView.style.display = 'none';
+                scannerResults.style.display = 'none';
+                btnScan.style.display = 'block';
+                btnScan.disabled = false;
+            }
+
+            // Evento do botão "Escanear Produto"
+            btnScan.addEventListener('click', () => {
+                // Esconde o botão e os resultados
+                btnScan.style.display = 'none';
+                scannerResults.style.display = 'none';
+                
+                // Mostra a animação
+                scannerView.style.display = 'flex';
+                
+                // Desativa o botão para evitar cliques duplos
+                btnScan.disabled = true;
+
+                // Simula o tempo de "scan"
+                setTimeout(() => {
+                    // Esconde a animação
+                    scannerView.style.display = 'none';
+                    
+                    // Mostra os resultados
+                    scannerResults.style.display = 'block';
+                    
+                    // Reativa o botão (caso o usuário queira "escanear de novo")
+                    // Para isso, precisamos de um botão "limpar" ou algo assim
+                    // Por enquanto, vamos apenas reativar o botão "Escanear"
+                    // E se ele clicar de novo, o ciclo recomeça
+                    btnScan.style.display = 'block';
+                    btnScan.disabled = false;
+                    
+                }, 2500); // 2.5 segundos
+            });
+
+        });
+    </script>
+
+</body>
+</html>
+```
